@@ -5,6 +5,7 @@ const GAME = (() => {
   const pick = a => a[Math.floor(rnd() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------------------------------------------------------------- numbers to play with
+  const HAZE = 16;                                                  // the brown haze over the room during the fight, in percent: 0 is none, 10 is hardly there, 25 is strong
   const COUNT = 59, HEALTH = 40, THROW = 1.3, WARN = 1.7, STAY = 3.4, DIRT = 5, RED = 4.6;                   // health for one player
   // the phases in order: until which share of his health, and what comes next. Underground, the break and the worms end by themselves, berserk when he is beaten.
   // The worms come right after the dust: it has made him hungry, the room is clear again, and what he eats makes the last hunt longer
@@ -367,7 +368,7 @@ const GAME = (() => {
     drawMole(n);
     for (const h of up) { const v = S.T - h.b; E.put('young' + (v > .3 && S.T < h.e - .9 ? [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1][Math.floor(v * 6) % 14] : 8), h.x, h.y + Math.round(40 * (1 - grown(h))), { z: h.y + 8, clip: (x, y) => y < h.y + 17 }); }
     E.put('pete', tx, ty, { z: ty, id: 2 }); drawPlayer(n); drawParts(); drawDust(n);
-    if (gloom > 0) E.veil(E.rgb('483233'), Math.round(76 * gloom / 4) * 4);                                       // as long as the fight lasts: the room darkens, as it does for the Kraken, with a touch of brown (181230 at 22%, then a87038 at 10%, in one go)
+    if (gloom > 0) { E.veil(E.rgb('181230'), Math.round(56 * gloom / 8) * 8); if (HAZE) E.veil(E.rgb('a87038'), Math.round(2.55 * HAZE * gloom)); }        // as long as the fight lasts: the room darkens, as it does for the Kraken, and the brown haze
     const x = Math.round(P.x), y = Math.round(P.y), busy = S.mode === 'fight' && P.thr;
     if (busy) { E.text('Reloading', x, y - 61, 'f4f6ff', { center: 1, edge: '10264e' }); E.rect(x - 11, y - 49, 22, 5, BLACK); E.rect(x - 10, y - 48, 20, 3, E.rgb('3a3a58')); E.rect(x - 10, y - 48, Math.round(20 * Math.min(1, (S.T - P.thr.t0) / THROW)), 3, E.rgb('f2dc46')); }
     if (S.mode === 'fight' || S.mode === 'count') for (let i = 0; i < HEARTS; i++) E.put(i < S.hearts ? 'heart' : 'heartless', x - 12 + i * 8, y - (busy ? 72 : S.T < P.stun ? 56 : 60));
