@@ -10,7 +10,7 @@ const GAME = (() => {
   // the phases in order: until which share of his health, and what comes next. Underground, the break and the worms end by themselves, berserk when he is beaten.
   // The worms come right after the dust: it has made him hungry, the room is clear again, and what he eats makes the last hunt longer
   const PLAN = { hunt: [.70, 'under'], under: [0, 'hunt2'], hunt2: [.50, 'rest'], rest: [0, 'dust'], dust: [.20, 'worms'], worms: [0, 'hunt3'], hunt3: [.10, 'berserk'], berserk: [0] };
-  const REST = 5, FAST = 1.4, WAVES = 3, TOUGH = .75, MOLE = 2, HAND = 1;                     // the break: seconds he is gone; underground his young warn for 1.4 s, three waves; berserk: what a plain hit still does; hearts for a young mole, and for his own hand
+  const REST = 5, FAST = 1.4, WAVES = 3, TOUGH = .75, MOLE = 1, RAGE = 2, HAND = 1;                     // the break: seconds he is gone; underground his young warn for 1.4 s, three waves; berserk: what a plain hit still does; hearts for a young mole, for one while he is berserk, and for his own hand
   const CLEAR = 10, WORMS = 6, CRAWL = 4.9, GULP = 1, XP = [2000, 3000], REACH = 5, HEARTS = 3, DAZED = 2.5, OUT = 6, CLOSE = 1.5;                     // seconds on the ground after a hit, and after the one that takes his last heart
   const EVERY = { hunt: 7, dust: 7.5, berserk: 5.5, under: 3 };                                // seconds between one young mole and the next, and between the waves underground: time to stand still and throw
   const NOSE = [PX - 49, PY - 9], FACE = [PX - 9, PY - 24];
@@ -130,7 +130,7 @@ const GAME = (() => {
     at(warn, () => {
       if (!hills.includes(h)) return;
       h.open = true; h.tiles.forEach(u => R.close(u)); burst(x, y, 8, 40, 26, 'clod', .8);
-      if (h.tiles.some(u => R.same(u, here()))) { push(() => true); hurt(MOLE); }                                     // he is pushed off it
+      if (h.tiles.some(u => R.same(u, here()))) { push(() => true); hurt(S.phase === 'berserk' ? RAGE : MOLE); }                                     // he is pushed off it
     }, 'hill');
     at(warn + stay, () => { if (!hills.includes(h)) return; h.open = false; h.tiles.forEach(u => R.close(u, -1)); hills = hills.filter(q => q !== h); }, 'hill');
   }
